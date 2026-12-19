@@ -138,5 +138,6 @@ uv run src/main.py
 **AI 使用聲明**
 
 - 工具：Claude（Anthropic）
-- 用途：程式骨架（ESP32 端、電腦端模組拆分、Node-RED flow）、除錯（DHT11 逾時、ESP32 開機錯誤、broker 權限）、架構圖與爆炸圖、README 初稿
-- 我自己做的修改與驗證：〔請自行填寫，例如：依實際元件調整蜂鳴器與 RGB LED 腳位、接線與實機測試全部 10 個測試案例、發現並修正警報訊息不更新的問題……〕
+- 用途：程式骨架（ESP32 端、電腦端模組拆分、Node-RED flow）、除錯（DHT11 逾時、ESP32 開機錯誤、broker 權限）、架構圖與爆炸圖、README 與投影片初稿
+- 我自己做的修改與驗證：改用公共 broker；將 DHT11 接線改用公對母杜邦線，讓 DHT11 不用固定在板子上；麵包板接線與實機測試全部 10 個測試案例；依實際元件調整腳位；測試時發現警報訊息不更新的問題。
+- 發現資料無法傳上課堂 broker：ESP32 有連上，Shell 也印出 Connected to mqtt.clearsky.idv.tw，但還是無法將資料上傳到 broker，因此改用公共 broker。
