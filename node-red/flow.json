@@ -1,0 +1,365 @@
+[
+  {
+    "id": "tab_closet",
+    "type": "tab",
+    "label": "衣櫃防霉監測"
+  },
+  {
+    "id": "in_dht",
+    "type": "mqtt in",
+    "z": "tab_closet",
+    "name": "溫濕度",
+    "topic": "course/115-1/D1585008/closet/dht",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "broker_mosq",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 110,
+    "y": 100,
+    "wires": [
+      [
+        "fn_split",
+        "dbg"
+      ]
+    ]
+  },
+  {
+    "id": "fn_split",
+    "type": "function",
+    "z": "tab_closet",
+    "name": "拆成圖表/儀表",
+    "func": "// 感測器讀取失敗時不畫圖\nif (msg.payload.error) { return null; }\nconst t = msg.payload.temperature;\nconst h = msg.payload.humidity;\nreturn [\n  [{topic: '溫度 °C', payload: t}, {topic: '濕度 %', payload: h}],\n  {payload: t},\n  {payload: h}\n];",
+    "outputs": 3,
+    "x": 320,
+    "y": 100,
+    "wires": [
+      [
+        "chart"
+      ],
+      [
+        "g_temp"
+      ],
+      [
+        "g_humi"
+      ]
+    ]
+  },
+  {
+    "id": "chart",
+    "type": "ui_chart",
+    "z": "tab_closet",
+    "name": "",
+    "group": "grp_monitor",
+    "order": 3,
+    "width": 0,
+    "height": 0,
+    "label": "溫濕度趨勢",
+    "chartType": "line",
+    "legend": "true",
+    "xformat": "HH:mm:ss",
+    "interpolate": "linear",
+    "nodata": "等待資料...",
+    "dot": false,
+    "ymin": "",
+    "ymax": "",
+    "removeOlder": 1,
+    "removeOlderPoints": "",
+    "removeOlderUnit": "3600",
+    "cutout": 0,
+    "useOneColor": false,
+    "useUTC": false,
+    "colors": [
+      "#e53935",
+      "#1e88e5",
+      "#ff7f0e",
+      "#2ca02c",
+      "#98df8a",
+      "#d62728",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5"
+    ],
+    "outputs": 1,
+    "useDifferentColor": false,
+    "x": 550,
+    "y": 60,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "g_temp",
+    "type": "ui_gauge",
+    "z": "tab_closet",
+    "name": "",
+    "group": "grp_monitor",
+    "order": 1,
+    "width": 3,
+    "height": 3,
+    "gtype": "gage",
+    "title": "溫度",
+    "label": "°C",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 50,
+    "colors": [
+      "#43a047",
+      "#fdd835",
+      "#e53935"
+    ],
+    "seg1": "25",
+    "seg2": "30",
+    "x": 540,
+    "y": 100,
+    "wires": []
+  },
+  {
+    "id": "g_humi",
+    "type": "ui_gauge",
+    "z": "tab_closet",
+    "name": "",
+    "group": "grp_monitor",
+    "order": 2,
+    "width": 3,
+    "height": 3,
+    "gtype": "gage",
+    "title": "濕度",
+    "label": "%",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 100,
+    "colors": [
+      "#43a047",
+      "#fdd835",
+      "#e53935"
+    ],
+    "seg1": "65",
+    "seg2": "75",
+    "x": 540,
+    "y": 140,
+    "wires": []
+  },
+  {
+    "id": "dbg",
+    "type": "debug",
+    "z": "tab_closet",
+    "name": "",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 320,
+    "y": 160,
+    "wires": []
+  },
+  {
+    "id": "in_alert",
+    "type": "mqtt in",
+    "z": "tab_closet",
+    "name": "警報狀態",
+    "topic": "course/115-1/D1585008/closet/alert",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "broker_mosq",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 120,
+    "y": 240,
+    "wires": [
+      [
+        "tpl_alert"
+      ]
+    ]
+  },
+  {
+    "id": "tpl_alert",
+    "type": "ui_template",
+    "z": "tab_closet",
+    "group": "grp_status",
+    "name": "警報燈號",
+    "order": 1,
+    "width": 0,
+    "height": 0,
+    "format": "<div ng-style=\"{'background': msg.payload.level === 'danger' ? '#e53935' : '#43a047',\n  'color': 'white', 'padding': '16px', 'font-size': '20px',\n  'text-align': 'center', 'border-radius': '8px'}\">\n  {{ msg.payload.level === 'danger' ? '⚠ 警報' : '✔ 正常' }}<br>\n  <span style=\"font-size:15px\">{{msg.payload.message}}</span>\n</div>",
+    "storeOutMessages": true,
+    "fwdInMessages": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 340,
+    "y": 240,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "in_status",
+    "type": "mqtt in",
+    "z": "tab_closet",
+    "name": "裝置上線狀態",
+    "topic": "course/115-1/D1585008/closet/status",
+    "qos": "1",
+    "datatype": "utf8",
+    "broker": "broker_mosq",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 130,
+    "y": 300,
+    "wires": [
+      [
+        "txt_status"
+      ]
+    ]
+  },
+  {
+    "id": "txt_status",
+    "type": "ui_text",
+    "z": "tab_closet",
+    "group": "grp_status",
+    "order": 2,
+    "width": 0,
+    "height": 0,
+    "name": "",
+    "label": "ESP32",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "x": 330,
+    "y": 300,
+    "wires": []
+  },
+  {
+    "id": "btn_off",
+    "type": "ui_button",
+    "z": "tab_closet",
+    "name": "",
+    "group": "grp_control",
+    "order": 1,
+    "width": 0,
+    "height": 0,
+    "passthru": false,
+    "label": "關閉警報（靜音）",
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "volume_off",
+    "payload": "alarm_off",
+    "payloadType": "str",
+    "topic": "",
+    "topicType": "str",
+    "x": 140,
+    "y": 380,
+    "wires": [
+      [
+        "out_cmd"
+      ]
+    ]
+  },
+  {
+    "id": "btn_on",
+    "type": "ui_button",
+    "z": "tab_closet",
+    "name": "",
+    "group": "grp_control",
+    "order": 2,
+    "width": 0,
+    "height": 0,
+    "passthru": false,
+    "label": "測試警報",
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "#e53935",
+    "className": "",
+    "icon": "notifications_active",
+    "payload": "alarm_on",
+    "payloadType": "str",
+    "topic": "",
+    "topicType": "str",
+    "x": 120,
+    "y": 420,
+    "wires": [
+      [
+        "out_cmd"
+      ]
+    ]
+  },
+  {
+    "id": "out_cmd",
+    "type": "mqtt out",
+    "z": "tab_closet",
+    "name": "送指令給 ESP32",
+    "topic": "course/115-1/D1585008/closet/cmd",
+    "qos": "1",
+    "retain": "true",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "broker_mosq",
+    "x": 360,
+    "y": 400,
+    "wires": []
+  },
+  {
+    "id": "broker_mosq",
+    "type": "mqtt-broker",
+    "name": "test.mosquitto.org",
+    "broker": "test.mosquitto.org",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true
+  },
+  {
+    "id": "tab_ui",
+    "type": "ui_tab",
+    "name": "衣櫃防霉",
+    "icon": "dashboard",
+    "order": 1,
+    "disabled": false,
+    "hidden": false
+  },
+  {
+    "id": "grp_status",
+    "type": "ui_group",
+    "name": "狀態",
+    "tab": "tab_ui",
+    "order": 1,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+  {
+    "id": "grp_monitor",
+    "type": "ui_group",
+    "name": "即時數據",
+    "tab": "tab_ui",
+    "order": 2,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+  {
+    "id": "grp_control",
+    "type": "ui_group",
+    "name": "遠端控制",
+    "tab": "tab_ui",
+    "order": 3,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  }
+]
